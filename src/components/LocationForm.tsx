@@ -91,6 +91,7 @@ function LocationForm({ type, children }: LocationFormProps) {
 			<Button
 				key={loc.osm_id}
 				variant="warning"
+				className="location-result text-start"
 				onClick={() => handleLocationOptionButton(loc)}
 			>
 				{loc.display_name}
@@ -100,23 +101,23 @@ function LocationForm({ type, children }: LocationFormProps) {
 
 	return (
 		<Form onSubmit={handleSubmit}>
-			<Stack direction="horizontal" gap={3} className="align-items-end">
-				<Form.Group
-					controlId={`form-${type}-location`}
-					style={{ width: "100%" }}
-				>
+			<Stack
+				direction="horizontal"
+				gap={2}
+				className="flex-column flex-sm-row align-items-stretch align-items-sm-end"
+			>
+				<Form.Group controlId={`form-${type}-location`} className="flex-grow-1">
 					<Form.Label>{children}</Form.Label>
 					<Form.Control
 						ref={userInputTextRef}
-						style={{ maxWidth: "520px" }}
 						type="text"
 						placeholder="Enter a city or a town..."
 						required
 					/>
 				</Form.Group>
 
-				<Button variant="success" type="submit">
-					Submit
+				<Button variant="success" type="submit" className="flex-shrink-0">
+					Find location
 				</Button>
 			</Stack>
 
@@ -124,7 +125,9 @@ function LocationForm({ type, children }: LocationFormProps) {
 				<p className="mt-1">You are at: {startPoint}</p>
 			)}
 
-			{type === "end" && endPoint && <p className="mt-1">Arriving to: {endPoint}</p>}
+			{type === "end" && endPoint && (
+				<p className="mt-1">Arriving to: {endPoint}</p>
+			)}
 
 			<Stack gap={3}>{isSubmitted && searchLocationOptions}</Stack>
 		</Form>

@@ -5,3 +5,34 @@ div.app-container {
 	margin: 0 auto;
 	width: 90%;
 }
+
+.app-tabs.nav-tabs {
+	--bs-nav-link-color: #fff4f1;
+	--bs-nav-link-hover-color: #fff;
+	--bs-nav-tabs-link-active-color: #4a1010;
+	--bs-nav-tabs-link-active-bg: #fff4f1;
+}
+
+.app-tabs .nav-link:hover:not(.active) {
+	background-color: #8b3232;
+}
+
+.app-tabs .nav-link:focus-visible {
+	box-shadow: none;
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.location-result {
+	overflow-wrap: anywhere;
+}
+
+.route-summary:empty {
+	display: none;
+}
+
+.map-frame {
+	width: 100%;
+	height: clamp(16rem, 55vh, 25rem);
+	border-radius: 0.75rem;
+}
