@@ -1,44 +1,49 @@
-import { useRef, useState } from "react";
-
-import Button from "react-bootstrap/Button";
+import {
+	type ChangeEvent,
+	type FocusEvent,
+	type FormEvent,
+	type KeyboardEvent,
+	type ReactNode,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import Form from "react-bootstrap/Form";
-import Stack from "react-bootstrap/Stack";
-
 import { useLocation } from "../hooks/useLocation";
-import { getCoordinates } from "../utils/getCoordinates";
+import {
+	type GetCoordinatesResult,
+	getCoordinates,
+} from "../utils/getCoordinates";
 
 type LocationFormProps = {
 	type: "start" | "end";
-	children?: React.ReactNode;
+	children?: ReactNode;
 };
 
-type GetCoordinatesResult = {
-	place_id: number;
-	licence: string;
-	osm_type: string;
-	osm_id: number;
-	lat: string;
-	lon: string;
-	display_name: string;
-	class: string;
-	type: string;
-	place_rank: number;
-	importance: number;
-	name: string;
-	addresstype: string;
-	boundingbox: string[];
+type SearchResults = {
+	query: string;
+	locations: GetCoordinatesResult[];
 };
+
+type SearchStatus = "idle" | "loading" | "error";
+
+function normalizeLocationName(name: string) {
+	return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 function LocationForm({ type, children }: LocationFormProps) {
-	const [locationData, setLocationData] = useState<
-		GetCoordinatesResult[] | null
-	>(null);
-	const [isStartSubmitted, setIsStartSubmitted] = useState<boolean>(false);
-	const [isEndSubmitted, setIsEndSubmitted] = useState<boolean>(false);
-
-	const isSubmitted = type === "start" ? isStartSubmitted : isEndSubmitted;
-
-	const userInputTextRef = useRef<HTMLInputElement>(null);
+	const inputId = useId();
+	const listboxId = `${inputId}-results`;
+	const inputRef = useRef<HTMLInputElement>(null);
+	const activeOptionRef = useRef<HTMLButtonElement>(null);
+	const searchId = useRef(0);
+	const [query, setQuery] = useState("");
+	const [filterQuery, setFilterQuery] = useState("");
+	const [lastSearch, setLastSearch] = useState<SearchResults | null>(null);
+	const [status, setStatus] = useState<SearchStatus>("idle");
+	const [isOpen, setIsOpen] = useState(false);
+	const [activeIndex, setActiveIndex] = useState(-1);
 	const {
 		startLocation,
 		setStartLocation,
@@ -46,90 +51,246 @@ function LocationForm({ type, children }: LocationFormProps) {
 		setEndLocation,
 		mapRef,
 	} = useLocation();
-	const { location: startPoint } = startLocation;
-	const { location: endPoint } = endLocation;
-	const setLocationByType =
-		type === "start" ? setStartLocation : setEndLocation;
-	const setIsSubmitted =
-		type === "start" ? setIsStartSubmitted : setIsEndSubmitted;
 
-	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-		e.preventDefault();
+	const isStart = type === "start";
+	const selectedLocation = isStart ? startLocation : endLocation;
+	const setLocation = isStart ? setStartLocation : setEndLocation;
+	const searchQuery = query.trim();
+	const isSubmittedQuery = lastSearch?.query === searchQuery;
+	const canFilter = searchQuery.length >= 3 && searchQuery === filterQuery;
+	const availableResults = lastSearch?.locations ?? [];
+	const filterWords = normalizeLocationName(filterQuery).split(/[\s,]+/);
+	const results = isSubmittedQuery
+		? availableResults
+		: canFilter
+			? availableResults.filter((location) => {
+					const name = normalizeLocationName(location.display_name);
+					return filterWords.every((word) => name.includes(word));
+				})
+			: [];
+	const isLoading = status === "loading";
+	const showResults = isOpen && status === "idle" && results.length > 0;
 
-		const locationName = userInputTextRef.current?.value
-			? userInputTextRef.current.value
-			: "";
-		const dataFromGetCoordinates = await getCoordinates(locationName);
+	useEffect(() => {
+		const timeout = window.setTimeout(() => setFilterQuery(searchQuery), 300);
+		return () => window.clearTimeout(timeout);
+	}, [searchQuery]);
 
-		const firstResultLocation = dataFromGetCoordinates[0].display_name;
-		const firstResultLatitude = dataFromGetCoordinates[0].lat;
-		const firstResultLongitude = dataFromGetCoordinates[0].lon;
+	useEffect(() => {
+		if (showResults && activeIndex >= 0) {
+			activeOptionRef.current?.scrollIntoView({ block: "nearest" });
+		}
+	}, [activeIndex, showResults]);
 
-		setLocationByType({
-			location: firstResultLocation,
-			lat: firstResultLatitude,
-			long: firstResultLongitude,
-		});
+	useEffect(() => {
+		return () => {
+			searchId.current += 1;
+		};
+	}, []);
 
-		setLocationData(dataFromGetCoordinates);
-		setIsSubmitted(true);
+	function closeResults() {
+		setIsOpen(false);
+		setActiveIndex(-1);
 	}
 
-	function handleLocationOptionButton(location: GetCoordinatesResult) {
-		setLocationByType({
+	function applyLocation(location: GetCoordinatesResult) {
+		setLocation({
 			location: location.display_name,
 			lat: location.lat,
 			long: location.lon,
 		});
-
-		if (type === "end") mapRef.current?.scrollIntoView();
-		setIsSubmitted(false);
 	}
 
-	const searchLocationOptions = locationData?.map((loc) => {
+	function selectLocation(location: GetCoordinatesResult) {
+		applyLocation(location);
+		setQuery(location.display_name);
+		closeResults();
+		if (!isStart) mapRef.current?.scrollIntoView();
+	}
+
+	function handleChange(event: ChangeEvent<HTMLInputElement>) {
+		searchId.current += 1;
+		setQuery(event.target.value);
+		setStatus("idle");
+		setIsOpen(true);
+		setActiveIndex(-1);
+	}
+
+	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (!searchQuery || isLoading) return;
+
+		const requestId = ++searchId.current;
+		inputRef.current?.focus({ preventScroll: true });
+		setIsOpen(true);
+		setActiveIndex(-1);
+		setStatus("loading");
+
+		try {
+			const locations = await getCoordinates(searchQuery);
+			if (requestId !== searchId.current) return;
+
+			setLastSearch({ query: searchQuery, locations });
+			setStatus("idle");
+
+			// Preview the first match while the other results remain available.
+			const firstMatch = locations[0];
+			if (firstMatch) applyLocation(firstMatch);
+		} catch {
+			if (requestId === searchId.current) setStatus("error");
+		}
+	}
+
+	function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+		if (event.nativeEvent.isComposing) return;
+
+		switch (event.key) {
+			case "ArrowDown":
+			case "ArrowUp": {
+				if (status !== "idle" || results.length === 0) return;
+				event.preventDefault();
+				setIsOpen(true);
+
+				const step = event.key === "ArrowDown" ? 1 : -1;
+				setActiveIndex((index) => {
+					if (index === -1) return step === 1 ? 0 : results.length - 1;
+					return (index + step + results.length) % results.length;
+				});
+				break;
+			}
+			case "Enter": {
+				const activeLocation = results[activeIndex];
+				if (!showResults || !activeLocation) return;
+				event.preventDefault();
+				selectLocation(activeLocation);
+				break;
+			}
+			case "Escape":
+				if (!isOpen) return;
+				event.preventDefault();
+				closeResults();
+				break;
+		}
+	}
+
+	function handleBlur(event: FocusEvent<HTMLFormElement>) {
+		if (!event.currentTarget.contains(event.relatedTarget)) closeResults();
+	}
+
+	const searchLocationOptions = results.map((location, index) => {
+		const [firstPart, ...addressParts] = location.display_name.split(", ");
+		const name = location.name || firstPart;
+		const { city, town, village, county, state, country } =
+			location.address ?? {};
+		const region = state ?? county;
+		const locality = city ?? town ?? village;
+		const details = [...new Set([locality, region, country])]
+			.filter((part) => part && part !== name)
+			.join(", ");
+		const description = details || addressParts.join(", ");
+		const isActive = index === activeIndex;
+
 		return (
-			<Button
-				key={loc.osm_id}
-				variant="warning"
-				className="location-result text-start"
-				onClick={() => handleLocationOptionButton(loc)}
+			<button
+				key={location.place_id}
+				ref={isActive ? activeOptionRef : undefined}
+				id={`${listboxId}-${location.place_id}`}
+				type="button"
+				role="option"
+				tabIndex={-1}
+				aria-selected={isActive}
+				className="location-result"
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => selectLocation(location)}
 			>
-				{loc.display_name}
-			</Button>
+				<span className="location-result-name">{name}</span>
+				{description && (
+					<span className="location-result-details">{description}</span>
+				)}
+			</button>
 		);
 	});
 
+	const activeLocation = showResults ? results[activeIndex] : undefined;
+	let message = "";
+	if (isOpen) {
+		if (isLoading) message = "Searching for locations…";
+		else if (status === "error") message = "Search is unavailable. Try again.";
+		else if (isSubmittedQuery && results.length === 0)
+			message = "No locations found. Try a different place name.";
+		else if (canFilter && availableResults.length > 0 && results.length === 0)
+			message =
+				"No matches in the current results. Press Search to look again.";
+	}
+
 	return (
-		<Form onSubmit={handleSubmit}>
-			<Stack
-				direction="horizontal"
-				gap={2}
-				className="flex-column flex-sm-row align-items-stretch align-items-sm-end"
+		<Form onSubmit={handleSubmit} onBlur={handleBlur}>
+			<Form.Group controlId={inputId}>
+				<Form.Label>{children}</Form.Label>
+				<div className="location-search">
+					<div className="location-search-control">
+						<span className="location-search-icon" aria-hidden="true" />
+						<Form.Control
+							ref={inputRef}
+							className="location-search-input"
+							type="search"
+							placeholder="City, town, or address"
+							autoComplete="off"
+							value={query}
+							role="combobox"
+							aria-autocomplete="list"
+							aria-expanded={showResults}
+							aria-controls={showResults ? listboxId : undefined}
+							aria-activedescendant={
+								activeLocation
+									? `${listboxId}-${activeLocation.place_id}`
+									: undefined
+							}
+							onChange={handleChange}
+							onKeyDown={handleKeyDown}
+							required
+						/>
+						<button
+							type="submit"
+							className="location-search-submit"
+							aria-disabled={isLoading}
+						>
+							{isLoading ? "Searching…" : "Search"}
+						</button>
+					</div>
+
+					{showResults && (
+						<div className="location-search-dropdown">
+							<div
+								id={listboxId}
+								role="listbox"
+								aria-label="Location matches"
+								className="location-search-results"
+							>
+								{searchLocationOptions}
+							</div>
+							<a
+								className="location-search-attribution"
+								href="https://www.openstreetmap.org/copyright"
+							>
+								© OpenStreetMap contributors
+							</a>
+						</div>
+					)}
+				</div>
+			</Form.Group>
+
+			<output
+				className={message ? "location-search-status" : "visually-hidden"}
 			>
-				<Form.Group controlId={`form-${type}-location`} className="flex-grow-1">
-					<Form.Label>{children}</Form.Label>
-					<Form.Control
-						ref={userInputTextRef}
-						type="text"
-						placeholder="Enter a city or a town..."
-						required
-					/>
-				</Form.Group>
+				{message || (showResults && `${results.length} locations available.`)}
+			</output>
 
-				<Button variant="success" type="submit" className="flex-shrink-0">
-					Find location
-				</Button>
-			</Stack>
-
-			{type === "start" && startPoint && (
-				<p className="mt-1">You are at: {startPoint}</p>
+			{selectedLocation.location && (
+				<p className="mt-1">
+					{isStart ? "You are at" : "Arriving to"}: {selectedLocation.location}
+				</p>
 			)}
-
-			{type === "end" && endPoint && (
-				<p className="mt-1">Arriving to: {endPoint}</p>
-			)}
-
-			<Stack gap={3}>{isSubmitted && searchLocationOptions}</Stack>
 		</Form>
 	);
 }
