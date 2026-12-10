@@ -3,10 +3,10 @@ import Stack from "react-bootstrap/Stack";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import RouteMap from "./components/RouteMap";
+import SingleMap from "./components/SingleMap";
 import { LocationContextProvider } from "./context/LocationContext";
 
 import "./App.css";
-import SingleMap from "./components/SingleMap";
 
 function App() {
 	const [activeTab, setActiveTab] = useState<"single" | "route">("single");
@@ -24,15 +24,13 @@ function App() {
 					id="zenidmap-tabs"
 					activeKey={activeTab}
 					onSelect={(k) => setActiveTab(k as "single" | "route")}
-					className="mb-3"
+					className="app-tabs mb-3"
 				>
 					<Tab eventKey="single" title="Single Map">
 						<SingleMap />
 					</Tab>
 					<Tab eventKey="route" title="Route Finder">
-						<Stack className="rounded-3 overflow-hidden">
-							<RouteMap key={activeTab} />
-						</Stack>
+						<RouteMap key={activeTab} />
 					</Tab>
 				</Tabs>
 			</Stack>

@@ -50,7 +50,7 @@ export default function UserMap() {
 
 	const { lat: startLat, long: startLong } = startLocation;
 	const { lat: endLat, long: endLong } = endLocation;
-	const [isRouteLoading, setIsRouteLoading] = useState(false)
+	const [isRouteLoading, setIsRouteLoading] = useState(false);
 
 	useEffect(() => {
 		if (!startLat || !endLat) {
@@ -59,7 +59,7 @@ export default function UserMap() {
 
 		async function fetchRoute() {
 			try {
-				setIsRouteLoading(true)
+				setIsRouteLoading(true);
 				const res = await fetch(
 					`https://router.project-osrm.org/route/v1/driving/${startLong},${startLat};${endLong},${endLat}?overview=full&geometries=geojson`,
 				);
@@ -67,12 +67,12 @@ export default function UserMap() {
 				// console.log("Route Data:", typeof data.routes[0].legs[0].duration);
 				const distanceInKm = Math.floor(data.routes[0].legs[0].distance / 1000);
 				setDistance(distanceInKm);
-	
+
 				const secondsToHours = 1 / 3600;
 				const journeyDurationInHours =
 					data.routes[0].legs[0].duration * secondsToHours;
 				setJourneyDuration(journeyDurationInHours.toFixed(2));
-	
+
 				if (data.routes?.length) {
 					const coords = data.routes[0].geometry.coordinates.map(
 						([lng, lat]: [number, number]) => [lat, lng],
@@ -80,9 +80,9 @@ export default function UserMap() {
 					setRoute(coords);
 				}
 			} catch (error) {
-				throw new Error(`Cannot fetch route becaouse of ${error}`)
+				throw new Error(`Cannot fetch route becaouse of ${error}`);
 			} finally {
-				setIsRouteLoading(false)
+				setIsRouteLoading(false);
 			}
 		}
 
@@ -97,11 +97,6 @@ export default function UserMap() {
 		setJourneyDuration,
 	]);
 
-	const mapStyle = {
-		height: "400px",
-		width: "100%",
-	};
-
 	// JUST FOR DEV CONSOLE
 
 	useEffect(() => {
@@ -111,15 +106,15 @@ export default function UserMap() {
 	// END OF CONSOLE
 
 	return (
-		<Stack ref={mapRef}>
-						<RouteMapLocationForm />
+		<Stack ref={mapRef} gap={3}>
+			<RouteMapLocationForm />
 
 			{isRouteLoading ? <p>Route Loading...</p> : ""}
 			<MapContainer
 				center={[51.505, -0.09]}
 				zoom={13}
 				scrollWheelZoom={false}
-				style={mapStyle}
+				className="map-frame"
 			>
 				<TileLayer
 					attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
