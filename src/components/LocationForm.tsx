@@ -3,22 +3,23 @@ import {
 	type FocusEvent,
 	type FormEvent,
 	type KeyboardEvent,
-	type ReactNode,
 	useEffect,
 	useId,
 	useRef,
 	useState,
 } from "react";
-import Form from "react-bootstrap/Form";
 import { useLocation } from "../hooks/useLocation";
 import {
 	type GetCoordinatesResult,
 	getCoordinates,
 } from "../utils/getCoordinates";
+import Icon from "./Icon";
 
 type LocationFormProps = {
-	type: "start" | "end";
-	children?: ReactNode;
+	type: "single" | "start" | "end";
+	query: string;
+	setQuery: (query: string) => void;
+	onSelect?: () => void;
 };
 
 type SearchResults = {
@@ -32,29 +33,28 @@ function normalizeLocationName(name: string) {
 	return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-function LocationForm({ type, children }: LocationFormProps) {
+function LocationForm({ type, query, setQuery, onSelect }: LocationFormProps) {
 	const inputId = useId();
 	const listboxId = `${inputId}-results`;
 	const inputRef = useRef<HTMLInputElement>(null);
 	const activeOptionRef = useRef<HTMLButtonElement>(null);
 	const searchId = useRef(0);
-	const [query, setQuery] = useState("");
 	const [filterQuery, setFilterQuery] = useState("");
 	const [lastSearch, setLastSearch] = useState<SearchResults | null>(null);
 	const [status, setStatus] = useState<SearchStatus>("idle");
 	const [isOpen, setIsOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(-1);
-	const {
-		startLocation,
-		setStartLocation,
-		endLocation,
-		setEndLocation,
-		mapRef,
-	} = useLocation();
+	const { startLocation, setStartLocation, endLocation, setEndLocation } =
+		useLocation();
 
-	const isStart = type === "start";
-	const selectedLocation = isStart ? startLocation : endLocation;
-	const setLocation = isStart ? setStartLocation : setEndLocation;
+	const isDestination = type === "end";
+	const selectedLocation = isDestination ? endLocation : startLocation;
+	const setLocation = isDestination ? setEndLocation : setStartLocation;
+	const label = {
+		single: "Location",
+		start: "Start location",
+		end: "Destination",
+	}[type];
 	const searchQuery = query.trim();
 	const isSubmittedQuery = lastSearch?.query === searchQuery;
 	const canFilter = searchQuery.length >= 3 && searchQuery === filterQuery;
@@ -105,7 +105,7 @@ function LocationForm({ type, children }: LocationFormProps) {
 		applyLocation(location);
 		setQuery(location.display_name);
 		closeResults();
-		if (!isStart) mapRef.current?.scrollIntoView();
+		onSelect?.();
 	}
 
 	function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -224,13 +224,18 @@ function LocationForm({ type, children }: LocationFormProps) {
 	}
 
 	return (
-		<Form onSubmit={handleSubmit} onBlur={handleBlur}>
-			<Form.Group controlId={inputId}>
-				<Form.Label>{children}</Form.Label>
-				<div className="location-search">
-					<div className="location-search-control">
-						<span className="location-search-icon" aria-hidden="true" />
-						<Form.Control
+		<form className="location-form" onSubmit={handleSubmit} onBlur={handleBlur}>
+			<label className="location-label" htmlFor={inputId}>
+				{type === "start" && <span className="origin-dot" aria-hidden="true" />}
+				{isDestination && <Icon name="location_on" />}
+				{label}
+			</label>
+			<div className="location-search">
+				<div className="location-search-row">
+					<div className="location-search-field">
+						<Icon name="search" />
+						<input
+							id={inputId}
 							ref={inputRef}
 							className="location-search-input"
 							type="search"
@@ -250,48 +255,53 @@ function LocationForm({ type, children }: LocationFormProps) {
 							onKeyDown={handleKeyDown}
 							required
 						/>
-						<button
-							type="submit"
-							className="location-search-submit"
-							aria-disabled={isLoading}
-						>
-							{isLoading ? "Searching…" : "Search"}
-						</button>
 					</div>
-
-					{showResults && (
-						<div className="location-search-dropdown">
-							<div
-								id={listboxId}
-								role="listbox"
-								aria-label="Location matches"
-								className="location-search-results"
-							>
-								{searchLocationOptions}
-							</div>
-							<a
-								className="location-search-attribution"
-								href="https://www.openstreetmap.org/copyright"
-							>
-								© OpenStreetMap contributors
-							</a>
-						</div>
-					)}
+					<button
+						type="submit"
+						className="location-search-submit"
+						disabled={isLoading}
+					>
+						Search
+					</button>
 				</div>
-			</Form.Group>
+
+				{showResults && (
+					<div className="location-search-dropdown">
+						<div
+							id={listboxId}
+							role="listbox"
+							aria-label="Location matches"
+							className="location-search-results"
+						>
+							{searchLocationOptions}
+						</div>
+						<a
+							className="location-search-attribution"
+							href="https://www.openstreetmap.org/copyright"
+						>
+							© OpenStreetMap contributors
+						</a>
+					</div>
+				)}
+			</div>
 
 			<output
 				className={message ? "location-search-status" : "visually-hidden"}
+				data-error={status === "error"}
 			>
 				{message || (showResults && `${results.length} locations available.`)}
 			</output>
 
 			{selectedLocation.location && (
-				<p className="mt-1">
-					{isStart ? "You are at" : "Arriving to"}: {selectedLocation.location}
+				<p className="location-selected">
+					<Icon name={isDestination ? "flag" : "check_circle"} />
+					<span>
+						{isDestination ? "Arriving to" : "You are at"}:{" "}
+						{selectedLocation.location}
+					</span>
 				</p>
 			)}
-		</Form>
+		</form>
 	);
 }
 
