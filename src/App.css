@@ -735,7 +735,11 @@
 	}
 
 	.map-viewport {
+		margin: var(--space-sm) var(--space-lg);
 		padding-block-end: clamp(4rem, 100svh - 47rem, 8.25rem);
+		overflow: hidden;
+		border: var(--hairline);
+		border-radius: var(--radius-card);
 	}
 
 	.map-frame.leaflet-container {
