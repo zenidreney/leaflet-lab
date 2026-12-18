@@ -1,21 +1,66 @@
-import Stack from "react-bootstrap/Stack";
+import { type ReactNode, useState } from "react";
 import { useLocation } from "../hooks/useLocation";
+import Icon from "./Icon";
 import LocationForm from "./LocationForm";
 
-export default function RouteMapLocationForm() {
-	const { distance, journeyDuration } = useLocation();
+export default function RouteMapLocationForm({
+	children,
+	onSelectDestination,
+}: {
+	children: ReactNode;
+	onSelectDestination: () => void;
+}) {
+	const { startLocation, endLocation, setStartLocation, setEndLocation } =
+		useLocation();
+	const [startQuery, setStartQuery] = useState(startLocation.location ?? "");
+	const [endQuery, setEndQuery] = useState(endLocation.location ?? "");
+	const [swapCount, setSwapCount] = useState(0);
+
+	function swapLocations() {
+		setStartLocation(endLocation);
+		setEndLocation(startLocation);
+		setStartQuery(endQuery);
+		setEndQuery(startQuery);
+		// Reset both search menus and discard any lookups for the previous fields.
+		setSwapCount((count) => count + 1);
+	}
 
 	return (
-		<Stack gap={3}>
-			<LocationForm type="start">Start location</LocationForm>
-			<LocationForm type="end">Destination</LocationForm>
-
-			<Stack direction="horizontal" gap={3} className="route-summary flex-wrap">
-				{distance && <p className="fw-bold mb-0">Distance: {distance} km</p>}
-				{journeyDuration && (
-					<p className="fw-bold mb-0">Duration: {journeyDuration} h</p>
-				)}
-			</Stack>
-		</Stack>
+		<section className="search-strip" aria-label="Location search">
+			<div className="search-inner route-search-card">
+				<div className="route-fields">
+					<LocationForm
+						key={`start-${swapCount}`}
+						type="start"
+						query={startQuery}
+						setQuery={setStartQuery}
+					/>
+					<div className="swap-control">
+						<button
+							type="button"
+							aria-label="Swap locations"
+							title="Swap start and destination"
+							disabled={
+								!startQuery &&
+								!endQuery &&
+								!startLocation.location &&
+								!endLocation.location
+							}
+							onClick={swapLocations}
+						>
+							<Icon name="swap_horiz" />
+						</button>
+					</div>
+					<LocationForm
+						key={`end-${swapCount}`}
+						type="end"
+						query={endQuery}
+						setQuery={setEndQuery}
+						onSelect={onSelectDestination}
+					/>
+				</div>
+				{children}
+			</div>
+		</section>
 	);
 }

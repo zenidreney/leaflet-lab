@@ -1,7 +1,7 @@
 import { useState } from "react";
-import Stack from "react-bootstrap/Stack";
+import Nav from "react-bootstrap/Nav";
 import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
+import Icon from "./components/Icon";
 import RouteMap from "./components/RouteMap";
 import SingleMap from "./components/SingleMap";
 import { LocationContextProvider } from "./context/LocationContext";
@@ -9,31 +9,47 @@ import { LocationContextProvider } from "./context/LocationContext";
 import "./App.css";
 
 function App() {
-	const [activeTab, setActiveTab] = useState<"single" | "route">("single");
+	const [activeTab, setActiveTab] = useState("route");
 
 	return (
 		<LocationContextProvider>
-			<Stack
-				gap={3}
-				className="app-container mt-3 text-white px-3 pb-3 shadow-lg"
+			<Tab.Container
+				id="map-views"
+				activeKey={activeTab}
+				onSelect={(key) => {
+					if (key) setActiveTab(key);
+				}}
+				transition={false}
+				mountOnEnter
 			>
-				<Stack className="mt-2 align-items-center">
-					<h1>Route Finder</h1>
-				</Stack>
-				<Tabs
-					id="zenidmap-tabs"
-					activeKey={activeTab}
-					onSelect={(k) => setActiveTab(k as "single" | "route")}
-					className="app-tabs mb-3"
-				>
-					<Tab eventKey="single" title="Single Map">
-						<SingleMap />
-					</Tab>
-					<Tab eventKey="route" title="Route Finder">
-						<RouteMap key={activeTab} />
-					</Tab>
-				</Tabs>
-			</Stack>
+				<header className="app-header">
+					<div className="header-inner">
+						<div className="app-brand">
+							<span className="brand-mark">
+								<Icon name="route" />
+							</span>
+							<h1>Route Finder</h1>
+						</div>
+						<Nav className="mode-tabs" aria-label="Map views">
+							<Nav.Link as="button" type="button" eventKey="single">
+								<Icon name="map" /> Single Map
+							</Nav.Link>
+							<Nav.Link as="button" type="button" eventKey="route">
+								<Icon name="directions" /> Route Finder
+							</Nav.Link>
+						</Nav>
+					</div>
+				</header>
+
+				<Tab.Content className="app-content">
+					<Tab.Pane eventKey="single" className="map-view">
+						<SingleMap active={activeTab === "single"} />
+					</Tab.Pane>
+					<Tab.Pane eventKey="route" className="map-view" unmountOnExit>
+						<RouteMap />
+					</Tab.Pane>
+				</Tab.Content>
+			</Tab.Container>
 		</LocationContextProvider>
 	);
 }

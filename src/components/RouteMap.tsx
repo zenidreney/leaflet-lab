@@ -1,132 +1,202 @@
-import "leaflet/dist/leaflet.css";
-import { useEffect, useState } from "react";
-import Stack from "react-bootstrap/Stack";
-import { MapContainer, Polyline, TileLayer, useMap } from "react-leaflet";
+import type { LatLngTuple } from "leaflet";
+import { useEffect, useRef, useState } from "react";
+import { CircleMarker, Pane, Polyline } from "react-leaflet";
 import { useLocation } from "../hooks/useLocation";
+import Icon from "./Icon";
+import MapViewport, { getPosition } from "./MapViewport";
 import RouteMapLocationForm from "./RouteMapLocationForm";
 
-type CenterMapProps = {
-	long: string | null;
-	lat: string | null;
+type RouteData = {
+	positions: LatLngTuple[];
+	distance: number;
+	duration: string;
 };
 
-function CenterMap({ lat, long }: CenterMapProps) {
-	const map = useMap();
+type RouteResponse = {
+	routes?: {
+		distance: number;
+		duration: number;
+		geometry: { coordinates: [number, number][] };
+	}[];
+};
 
-	useEffect(() => {
-		if (lat && long) {
-			const center: [number, number] = [parseFloat(lat), parseFloat(long)];
-			map.setView(center, map.getZoom());
-		}
-	}, [lat, long, map]);
-
-	return null;
+function RoutePin({
+	position,
+	type,
+}: {
+	position: LatLngTuple;
+	type: "origin" | "destination";
+}) {
+	return (
+		<>
+			<CircleMarker
+				center={position}
+				radius={type === "origin" ? 9 : 10}
+				className={`route-pin route-pin--${type}`}
+				interactive={false}
+			/>
+			<CircleMarker
+				center={position}
+				radius={3.5}
+				className={`route-dot route-dot--${type}`}
+				interactive={false}
+			/>
+		</>
+	);
 }
 
-function FitMap({ route }: { route: [number, number][] }) {
-	const map = useMap();
+export default function RouteMap() {
+	const { startLocation, endLocation } = useLocation();
+	const origin = getPosition(startLocation);
+	const destination = getPosition(endLocation);
+	const mapRegion = useRef<HTMLElement>(null);
+
+	const coordinates =
+		origin && destination
+			? `${origin[1]},${origin[0]};${destination[1]},${destination[0]}`
+			: null;
+	const [retryCount, setRetryCount] = useState(0);
+	const [completed, setCompleted] = useState<{
+		coordinates: string;
+		attempt: number;
+		route: RouteData | null;
+	} | null>(null);
+	const current =
+		completed?.coordinates === coordinates && completed.attempt === retryCount
+			? completed
+			: null;
 
 	useEffect(() => {
-		if (route.length > 1) {
-			map.fitBounds(route);
-		}
-	}, [route, map]);
+		if (!coordinates) return;
+		const controller = new AbortController();
+		setCompleted(null);
 
-	return null;
-}
-
-export default function UserMap() {
-	const {
-		startLocation,
-		endLocation,
-		route,
-		setRoute,
-		distance,
-		setDistance,
-		journeyDuration,
-		setJourneyDuration,
-		mapRef,
-	} = useLocation();
-
-	const { lat: startLat, long: startLong } = startLocation;
-	const { lat: endLat, long: endLong } = endLocation;
-	const [isRouteLoading, setIsRouteLoading] = useState(false);
-
-	useEffect(() => {
-		if (!startLat || !endLat) {
-			return;
-		}
-
-		async function fetchRoute() {
+		async function fetchRoute(coordinatePair: string) {
 			try {
-				setIsRouteLoading(true);
-				const res = await fetch(
-					`https://router.project-osrm.org/route/v1/driving/${startLong},${startLat};${endLong},${endLat}?overview=full&geometries=geojson`,
+				const response = await fetch(
+					`https://router.project-osrm.org/route/v1/driving/${coordinatePair}?overview=full&geometries=geojson`,
+					{
+						signal: AbortSignal.any([
+							controller.signal,
+							AbortSignal.timeout(12000),
+						]),
+					},
 				);
-				const data = await res.json();
-				// console.log("Route Data:", typeof data.routes[0].legs[0].duration);
-				const distanceInKm = Math.floor(data.routes[0].legs[0].distance / 1000);
-				setDistance(distanceInKm);
+				if (!response.ok) throw new Error("Route request failed");
 
-				const secondsToHours = 1 / 3600;
-				const journeyDurationInHours =
-					data.routes[0].legs[0].duration * secondsToHours;
-				setJourneyDuration(journeyDurationInHours.toFixed(2));
-
-				if (data.routes?.length) {
-					const coords = data.routes[0].geometry.coordinates.map(
-						([lng, lat]: [number, number]) => [lat, lng],
-					);
-					setRoute(coords);
+				const data: RouteResponse = await response.json();
+				const route = data.routes?.[0];
+				if (
+					!route?.geometry?.coordinates?.length ||
+					!Number.isFinite(route.distance) ||
+					!Number.isFinite(route.duration)
+				) {
+					throw new Error("No valid route found");
 				}
-			} catch (error) {
-				throw new Error(`Cannot fetch route becaouse of ${error}`);
-			} finally {
-				setIsRouteLoading(false);
+
+				const positions: LatLngTuple[] = route.geometry.coordinates.map(
+					([lng, lat]) => [lat, lng],
+				);
+				if (positions.some((position) => !position.every(Number.isFinite))) {
+					throw new Error("Invalid route coordinates");
+				}
+
+				if (!controller.signal.aborted) {
+					setCompleted({
+						coordinates: coordinatePair,
+						attempt: retryCount,
+						route: {
+							positions,
+							distance: Math.floor(route.distance / 1000),
+							duration: (route.duration / 3600).toFixed(2),
+						},
+					});
+				}
+			} catch {
+				if (!controller.signal.aborted) {
+					setCompleted({
+						coordinates: coordinatePair,
+						attempt: retryCount,
+						route: null,
+					});
+				}
 			}
 		}
 
-		fetchRoute();
-	}, [
-		startLat,
-		startLong,
-		setRoute,
-		setDistance,
-		endLat,
-		endLong,
-		setJourneyDuration,
-	]);
+		void fetchRoute(coordinates);
+		return () => controller.abort();
+	}, [coordinates, retryCount]);
 
-	// JUST FOR DEV CONSOLE
-
-	useEffect(() => {
-		console.log("Distance", distance, "Duration", journeyDuration);
-	}, [distance, journeyDuration]);
-
-	// END OF CONSOLE
+	const result = current?.route;
+	const status =
+		coordinates && !result
+			? current
+				? "Couldn’t calculate a route."
+				: "Calculating route…"
+			: "";
 
 	return (
-		<Stack ref={mapRef} gap={3}>
-			<RouteMapLocationForm />
-
-			{isRouteLoading ? <p>Route Loading...</p> : ""}
-			<MapContainer
-				center={[51.505, -0.09]}
-				zoom={13}
-				scrollWheelZoom={false}
-				className="map-frame"
+		<>
+			<RouteMapLocationForm
+				onSelectDestination={() =>
+					mapRegion.current?.scrollIntoView({ block: "nearest" })
+				}
 			>
-				<TileLayer
-					attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-				/>
-				<FitMap route={route} />
-				<CenterMap
-					lat={startLat ? startLat : endLat}
-					long={startLong ? startLong : endLong}
-				/>
-				{route.length > 0 && <Polyline positions={route} color="purple" />}
-			</MapContainer>
-		</Stack>
+				<div
+					className={status ? "route-status" : "visually-hidden"}
+					data-error={Boolean(current && !result)}
+				>
+					<output>{status}</output>
+					{current && !result && (
+						<button
+							type="button"
+							onClick={() => setRetryCount((count) => count + 1)}
+						>
+							Retry
+						</button>
+					)}
+				</div>
+				{result && (
+					<output className="route-summary">
+						<span className="route-metric">
+							<Icon name="straighten" />
+							Distance:{" "}
+							<span className="metric-value">{result.distance} km</span>
+						</span>
+						<span className="route-metric">
+							<Icon name="schedule" />
+							Duration:{" "}
+							<span className="metric-value">{result.duration} h</span>
+						</span>
+					</output>
+				)}
+			</RouteMapLocationForm>
+			<MapViewport
+				centre={origin ?? destination}
+				route={result?.positions}
+				ref={mapRegion}
+			>
+				{result && (
+					<>
+						<Polyline
+							positions={result.positions}
+							className="route-casing"
+							interactive={false}
+						/>
+						<Polyline
+							positions={result.positions}
+							className="route-line"
+							interactive={false}
+						/>
+					</>
+				)}
+				<Pane name="route-pins" style={{ zIndex: 410 }}>
+					{origin && <RoutePin position={origin} type="origin" />}
+					{destination && (
+						<RoutePin position={destination} type="destination" />
+					)}
+				</Pane>
+			</MapViewport>
+		</>
 	);
 }

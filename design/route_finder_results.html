@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Finder — Results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1E40AF',
+        'light-primary': '#903F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B45309',
+        'light-on-primary-container': '#FFF1EB',
+        'light-secondary': '#3755C3',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#708CFD',
+        'light-on-secondary-container': '#00217A',
+        'light-tertiary': '#005998',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072C0',
+        'light-on-tertiary-container': '#EEF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#231914',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#EAD6CD',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1EB',
+        'light-surface-container': '#FEEAE1',
+        'light-surface-container-high': '#F8E4DB',
+        'light-surface-container-highest': '#F2DFD6',
+        'light-on-surface': '#231914',
+        'light-surface-variant': '#FADDCE',
+        'light-on-surface-variant': '#564338',
+        'light-outline': '#897267',
+        'light-outline-variant': '#DDC1B3',
+        'light-inverse-surface': '#3A2E28',
+        'light-inverse-on-surface': '#FFEDE5',
+        'light-inverse-primary': '#FFB68E',
+        'dark-primary': '#FFB68E',
+        'dark-on-primary': '#532200',
+        'dark-primary-container': '#B45309',
+        'dark-on-primary-container': '#FFF1EB',
+        'dark-secondary': '#B8C4FF',
+        'dark-on-secondary': '#002584',
+        'dark-secondary-container': '#173BAB',
+        'dark-on-secondary-container': '#A0B1FF',
+        'dark-tertiary': '#9FCAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0072C0',
+        'dark-on-tertiary-container': '#EEF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1B110C',
+        'dark-on-background': '#F2DFD6',
+        'dark-surface': '#1B110C',
+        'dark-surface-dim': '#1B110C',
+        'dark-surface-bright': '#433731',
+        'dark-surface-container-lowest': '#150C08',
+        'dark-surface-container-low': '#231914',
+        'dark-surface-container': '#281D18',
+        'dark-surface-container-high': '#332822',
+        'dark-surface-container-highest': '#3E322C',
+        'dark-on-surface': '#F2DFD6',
+        'dark-surface-variant': '#564338',
+        'dark-on-surface-variant': '#DDC1B3',
+        'dark-outline': '#A48C7F',
+        'dark-outline-variant': '#564338',
+        'dark-inverse-surface': '#F2DFD6',
+        'dark-inverse-on-surface': '#3A2E28',
+        'dark-inverse-primary': '#9B4500',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Control Bar -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">route</span>
+          </div>
+          <div>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Route Finder</h1>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Map views" class="inline-flex items-center p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant gap-gutter-xs">
+            <button role="tab" id="tab-single-map" type="button" aria-selected="false" aria-controls="panel-single-map" tabindex="-1" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+              <span data-design-text-token="label-lg">Single Map</span>
+            </button>
+            <button role="tab" id="tab-route-finder" type="button" aria-selected="true" aria-controls="panel-route-finder" tabindex="0" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions</span>
+              <span data-design-text-token="label-lg">Route Finder</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Controls Strip -->
+    <section aria-label="Location search" class="bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-lg">
+      <div class="max-w-7xl mx-auto">
+
+        <!-- Route Finder Panel -->
+        <div role="tabpanel" id="panel-route-finder" aria-labelledby="tab-route-finder" tabindex="0" class="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-start gap-gutter-md">
+          <!-- Start Location Card -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-secondary shrink-0" aria-hidden="true"></span>
+                <label for="input-start-location" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Start location</label>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex-1 flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                  <input id="input-start-location" type="search" value="Greater London, England, United Kingdom" placeholder="City, town, or address" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="btn-search-start" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span data-design-text-token="label-lg">Search</span>
+                </button>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">You are at: Greater London, England, United Kingdom</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Swap Locations Control -->
+          <div class="flex justify-center lg:pt-8">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-swap-locations" aria-label="Swap locations" title="Swap start and destination" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+            </button>
+          </div>
+
+          <!-- Destination Card -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">location_on</span>
+                <label for="input-destination" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Destination</label>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex-1 flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                  <input id="input-destination" type="search" value="Bristol, West of England, England, United Kingdom" placeholder="City, town, or address" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="btn-search-dest" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span data-design-text-token="label-lg">Search</span>
+                </button>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">flag</span>
+                <span data-design-text-token="body-md">Arriving to: Bristol, West of England, England, United Kingdom</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Map Panel (hidden by default) -->
+        <div role="tabpanel" id="panel-single-map" aria-labelledby="tab-single-map" tabindex="0" hidden class="max-w-2xl">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <label for="input-single-location" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Location</label>
+              <div class="flex items-center gap-gutter-sm">
+                <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex-1 flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                  <input id="input-single-location" type="search" placeholder="City, town, or address" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ease-state-change">
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span data-design-text-token="label-lg">Search</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Full-Bleed Map Viewport with Plotted Route -->
+    <main class="relative flex-1 min-h-[560px] bg-light-surface-container-low overflow-hidden">
+      <div id="map-canvas" class="relative w-full h-full min-h-[560px] transition-transform duration-surface-enter ease-surface-enter origin-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvhw24oaTaoQEmODGdectSovQM7yHOEgtC4pI9SgWWD4pQXqdhcFTL06hUTGHU5Fay3GydDBmRrm0B1x-e7qlZjAR8ZQ4Az4myAaRoFAe56CRONfsIPJq-FvkUhRNOgYILzsoI245WmxamiORJzs833kN13cQx7SYuok0Wh1M0Skg6P0hLn-_XzqvV9H4He7IibA9IF1OpFXZrx0DE3FRa87mjWvST6JB5WnTB_b4KT3QLSO0JlO9DQUMyQ2s" alt="Plotted route map from Greater London to Bristol" class="w-full h-full min-h-[560px] object-cover select-none">
+
+        <!-- Plotted Route Vector Overlay (Bristol <-> London) -->
+        <svg viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+          <!-- Outer soft casing -->
+          <path d="M 332 292 C 410 278, 465 262, 535 280 C 605 298, 675 316, 755 304 C 835 292, 910 282, 978 290" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path>
+          <!-- Primary route line -->
+          <path d="M 332 292 C 410 278, 465 262, 535 280 C 605 298, 675 316, 755 304 C 835 292, 910 282, 978 290" fill="none" stroke="#3755C3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <!-- Origin Marker (London) -->
+          <circle cx="978" cy="290" r="9" fill="#FFFFFF" stroke="#3755C3" stroke-width="3.5"></circle>
+          <circle cx="978" cy="290" r="3.5" fill="#3755C3"></circle>
+          <!-- Destination Marker (Bristol) -->
+          <circle cx="332" cy="292" r="10" fill="#903F00" stroke="#FFFFFF" stroke-width="3"></circle>
+          <circle cx="332" cy="292" r="3.5" fill="#FFFFFF"></circle>
+        </svg>
+      </div>
+
+      <!-- Floating Route Metrics Summary Card -->
+      <div class="absolute top-6 left-6 z-10 inline-flex flex-wrap items-center gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">straighten</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Distance:</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">191 km</span>
+        </div>
+        <span class="text-light-outline-variant" aria-hidden="true">|</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Duration:</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">2.49 h</span>
+        </div>
+      </div>
+
+      <!-- Floating Zoom & Recenter Controls -->
+      <div class="absolute bottom-6 right-6 z-10 flex flex-col rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-zoom-in" aria-label="Zoom in" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low border-b border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-zoom-out" aria-label="Zoom out" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low border-b border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">remove</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-reset-zoom" aria-label="Reset map view" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <!-- Floating Scale & Attribution Pill -->
+      <div class="absolute bottom-6 left-6 z-10 inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+        <span class="inline-block w-10 h-1.5 border-x border-b border-light-on-surface-variant" aria-hidden="true"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">50 km</span>
+        <span class="text-light-outline-variant" aria-hidden="true">|</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">OpenStreetMap contributors</span>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabSingle = document.getElementById('tab-single-map');
+      const tabRoute = document.getElementById('tab-route-finder');
+      const panelSingle = document.getElementById('panel-single-map');
+      const panelRoute = document.getElementById('panel-route-finder');
+
+      const activeClasses = ['bg-light-surface-container-lowest', 'text-light-primary', 'border', 'border-light-outline-variant'];
+      const inactiveClasses = ['text-light-on-surface-variant', 'hover:text-light-on-surface'];
+
+      function selectTab(mode) {
+        const isRoute = mode === 'route';
+        tabRoute.setAttribute('aria-selected', String(isRoute));
+        tabRoute.setAttribute('tabindex', isRoute ? '0' : '-1');
+        tabSingle.setAttribute('aria-selected', String(!isRoute));
+        tabSingle.setAttribute('tabindex', !isRoute ? '0' : '-1');
+
+        panelRoute.hidden = !isRoute;
+        panelSingle.hidden = isRoute;
+
+        if (isRoute) {
+          tabRoute.classList.add(...activeClasses);
+          tabRoute.classList.remove(...inactiveClasses);
+          tabSingle.classList.remove(...activeClasses);
+          tabSingle.classList.add(...inactiveClasses);
+        } else {
+          tabSingle.classList.add(...activeClasses);
+          tabSingle.classList.remove(...inactiveClasses);
+          tabRoute.classList.remove(...activeClasses);
+          tabRoute.classList.add(...inactiveClasses);
+        }
+      }
+
+      tabSingle.addEventListener('click', () => selectTab('single'));
+      tabRoute.addEventListener('click', () => selectTab('route'));
+
+      // Swap locations
+      const btnSwap = document.getElementById('btn-swap-locations');
+      const inputStart = document.getElementById('input-start-location');
+      const inputDest = document.getElementById('input-destination');
+      btnSwap.addEventListener('click', () => {
+        const temp = inputStart.value;
+        inputStart.value = inputDest.value;
+        inputDest.value = temp;
+      });
+
+      // Map zoom controls
+      let zoomScale = 1;
+      const mapCanvas = document.getElementById('map-canvas');
+      function updateZoom() {
+        mapCanvas.style.transform = `scale(${zoomScale})`;
+      }
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        zoomScale = Math.min(1.6, Number((zoomScale + 0.15).toFixed(2)));
+        updateZoom();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        zoomScale = Math.max(1, Number((zoomScale - 0.15).toFixed(2)));
+        updateZoom();
+      });
+      document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+        zoomScale = 1;
+        updateZoom();
+      });
+    })();
+  </script>
+
+
+</body></html>
